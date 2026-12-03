@@ -369,48 +369,5 @@ window.openAdminModal = function() {
   }, true);
 })();
 </script>
-<script>
-window.showSonwyAnalytics = function() {
-  const old = document.getElementById("adminModal");
-  if (old) old.remove();
-  const modal = document.createElement("div");
-  modal.id = "adminModal";
-  modal.style.cssText = "display:flex; position:fixed; inset:0; z-index:99999; background:rgba(5,5,12,0.92); backdrop-filter:blur(16px); align-items:center; justify-content:center; padding:20px;";
-  modal.innerHTML = `<div style="width:100%; max-width:520px; background:#12121e; border:1px solid #a855f7; border-radius:20px; padding:28px; color:#f1f5f9;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-      <div style="font-weight:800; font-size:18px; color:#e879f9;">SONWY ANALYTICS</div>
-      <button onclick="document.getElementById('adminModal').remove()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; padding:6px 12px; border-radius:8px; cursor:pointer;">✕</button>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px;"><div style="font-size:12px; color:#94a3b8;">Визиты</div><div id="stV" style="font-size:26px; font-weight:800; color:#fff; margin-top:4px;">...</div></div>
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px;"><div style="font-size:12px; color:#94a3b8;">Скачивания</div><div id="stD" style="font-size:26px; font-weight:800; color:#38bdf8; margin-top:4px;">...</div></div>
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px;"><div style="font-size:12px; color:#94a3b8;">Клики доната</div><div id="stC" style="font-size:26px; font-weight:800; color:#f472b6; margin-top:4px;">...</div></div>
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px;"><div style="font-size:12px; color:#94a3b8;">Среднее время</div><div id="stT" style="font-size:26px; font-weight:800; color:#4ade80; margin-top:4px;">...</div></div>
-    </div>
-  </div>`;
-  document.body.appendChild(modal);
-  const ns = "sonwy-project-2026-main";
-  const getC = (k) => fetch("https://counterapi.dev" + ns + "/" + k + "/").then(r => r.json()).then(d => d.count || 0).catch(() => 0);
-  Promise.all([getC("visits"), getC("downloads"), getC("donate_clicks"), getC("total_seconds_10")]).then(([v, d, c, s]) => {
-    document.getElementById("stV").textContent = v;
-    document.getElementById("stD").textContent = d;
-    document.getElementById("stC").textContent = c;
-    const avg = v > 0 ? Math.round((s * 10) / v) : 0;
-    document.getElementById("stT").textContent = avg >= 60 ? Math.floor(avg/60) + "м " + (avg%60) + "с" : avg + " сек";
-  });
-};
-
-function checkSecretHash() {
-  if (location.hash === "#x" || location.search === "?x") {
-    history.replaceState(null, "", location.pathname);
-    window.showSonwyAnalytics();
-  }
-}
-window.addEventListener("hashchange", checkSecretHash);
-window.addEventListener("load", checkSecretHash);
-checkSecretHash();
-</script>
 </body>
 </html>
-
-
